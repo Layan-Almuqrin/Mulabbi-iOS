@@ -333,6 +333,16 @@
         }
       }
     },
+    "A new emergency case is available on the map." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتوفر بلاغ طارئ جديد على الخريطة."
+          }
+        }
+      }
+    },
     "Age" : {
       "localizations" : {
         "ar" : {
@@ -1630,6 +1640,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "الجنسية: %@"
+          }
+        }
+      }
+    },
+    "New Emergency Alert" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بلاغ طارئ جديد"
           }
         }
       }

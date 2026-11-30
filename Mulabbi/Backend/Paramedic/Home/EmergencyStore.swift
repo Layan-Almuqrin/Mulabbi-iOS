@@ -29,6 +29,7 @@ final class EmergencyStore: ObservableObject {
     @Published private(set) var isAcceptingEmergency = false
     @Published private(set) var isCompletingEmergency = false
     @Published var emergencyError: String?
+    @Published private(set) var newAlertIDs: Set<String> = []
 
 // اذا التطبيق يستقبل تحديثات البلاغات ما نشغل الاستقبال مره ثانيه لما المسعف يرجع للخريطة
     func loadEmergencies() async { startListeningForEmergencies() }
@@ -46,13 +47,23 @@ final class EmergencyStore: ObservableObject {
             onError: { [weak self] error in
                 self?.isLoadingEmergencies = false
                 self?.emergencyError = error.localizedDescription
+            },
+            onAlertSnapshot: { [weak self] newIDs, availableIDs in
+                guard let self else { return }
+                let updated = self.newAlertIDs.union(newIDs).intersection(availableIDs)
+                if updated != self.newAlertIDs { self.newAlertIDs = updated }
             }
         )
     }
 
     func stopListeningForEmergencies() {
         emergencyListener.stop()
+        newAlertIDs.removeAll()
         isLoadingEmergencies = false
+    }
+
+    func consumeNewAlert(_ alertID: String) -> Bool {
+        newAlertIDs.remove(alertID) != nil
     }
 
     func loadCaseHistory() async {
