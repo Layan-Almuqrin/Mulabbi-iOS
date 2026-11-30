@@ -252,6 +252,16 @@
         }
       }
     },
+    "A new emergency case is available on the map." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتوفر بلاغ طارئ جديد على الخريطة."
+          }
+        }
+      }
+    },
     "A paramedic is on the way to help you." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -329,16 +339,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "إضافة لغة"
-          }
-        }
-      }
-    },
-    "A new emergency case is available on the map." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يتوفر بلاغ طارئ جديد على الخريطة."
           }
         }
       }
@@ -489,13 +489,13 @@
         }
       }
     },
-    "At least one letter and one number" : {
+    "At least one letter" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "حرف ورقم على الأقل"
+            "value" : "يجب أن يحتوي اسم المستخدم على حرف واحد على الأقل"
           }
         }
       }
@@ -1053,7 +1053,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "أحرف إنجليزية وأرقام و _ فقط"
+            "value" : "يُسمح بالأحرف الإنجليزية والأرقام والشرطة السفلية (_) فقط"
           }
         }
       }
@@ -1715,7 +1715,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "بدون مسافات"
+            "value" : "يجب ألا يحتوي اسم المستخدم على مسافات"
           }
         }
       }
@@ -2467,7 +2467,7 @@
         }
       }
     },
-    "أرسلنا رابط إعادة تعيين كلمة المرور إلى بريدك. افتحيه لإكمال العملية." : {
+    "أرسلنا رابط إعادة تعيين كلمة المرور إلى بريدك افتح لإكمال العملية" : {
 
     },
     "إرسال رابط إعادة تعيين كلمة المرور" : {
