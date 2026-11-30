@@ -36,85 +36,84 @@ extension String {
         .joined()
     }
 
-    var hasValidSignupUsernameLength: Bool {
+    var hasValidUsernameLength: Bool {
         (4...20).contains(count)
     }
 
-    var hasValidSignupUsernameCharacters: Bool {
+    var hasValidUsernameCharacters: Bool {
         !isEmpty && allSatisfy { character in
             character == "_"
                 || (character.isASCII && (character.isLetter || character.isNumber))
         }
     }
 
-    var hasSignupUsernameLetterAndNumber: Bool {
+    var hasUsernameLetter: Bool {
         contains { $0.isASCII && $0.isLetter }
-            && contains { $0.isASCII && $0.isNumber }
     }
 
-    var hasNoSignupUsernameSpaces: Bool {
+    var hasNoUsernameSpaces: Bool {
         !isEmpty && !contains(where: \.isWhitespace)
     }
 
-    var isValidSignupUsername: Bool {
-        hasValidSignupUsernameLength
-            && hasValidSignupUsernameCharacters
-            && hasSignupUsernameLetterAndNumber
-            && hasNoSignupUsernameSpaces
+    var isValidUsername: Bool {
+        hasValidUsernameLength
+            && hasValidUsernameCharacters
+            && hasUsernameLetter
+            && hasNoUsernameSpaces
     }
 
-    var hasValidSignupPasswordLength: Bool {
+    var hasValidPasswordLength: Bool {
         count >= 8
     }
 
-    var hasSignupPasswordUppercase: Bool {
+    var hasPasswordUppercase: Bool {
         contains { $0.isASCII && $0.isUppercase }
     }
 
-    var hasSignupPasswordNumber: Bool {
+    var hasPasswordNumber: Bool {
         contains { $0.isASCII && $0.isNumber }
     }
 
-    var isValidSignupPassword: Bool {
-        hasValidSignupPasswordLength
-            && hasSignupPasswordUppercase
-            && hasSignupPasswordNumber
+    var isValidPassword: Bool {
+        hasValidPasswordLength
+            && hasPasswordUppercase
+            && hasPasswordNumber
     }
 
-    var signupUsernameRules: [SettingsValidationRule] {
+    var usernameRules: [SettingsValidationRule] {
         [
             SettingsValidationRule(
                 title: "4 to 20 characters",
-                isMet: hasValidSignupUsernameLength
+                isMet: hasValidUsernameLength
             ),
             SettingsValidationRule(
                 title: "English letters, numbers and _ only",
-                isMet: hasValidSignupUsernameCharacters
+                isMet: hasValidUsernameCharacters
             ),
             SettingsValidationRule(
-                title: "At least one letter and one number",
-                isMet: hasSignupUsernameLetterAndNumber
+                title: "At least one letter",
+                isMet: hasUsernameLetter
             ),
             SettingsValidationRule(
                 title: "No spaces",
-                isMet: hasNoSignupUsernameSpaces
+                isMet: hasNoUsernameSpaces
             )
         ]
     }
 
-    var signupPasswordRules: [SettingsValidationRule] {
+    var passwordRules: [SettingsValidationRule] {
         [
             SettingsValidationRule(
                 title: "At least 8 characters",
-                isMet: hasValidSignupPasswordLength
+                isMet: hasValidPasswordLength
             ),
             SettingsValidationRule(
                 title: "At least one uppercase letter",
-                isMet: hasSignupPasswordUppercase
+                isMet: hasPasswordUppercase
             ),
             SettingsValidationRule(
                 title: "At least one number",
-                isMet: hasSignupPasswordNumber
+                isMet: hasPasswordNumber
             )
         ]
     }

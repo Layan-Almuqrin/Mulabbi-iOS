@@ -74,7 +74,7 @@ struct ParamedicEditProfileView: View {
                                 fieldHeight: 46,
                                 isInvalid: invalidFields.contains(.username),
                                 validationRules: invalidFields.contains(.username)
-                                    ? draft.username.signupUsernameRules
+                                    ? draft.username.usernameRules
                                     : []
                             )
                             .id(ParamedicProfileField.username)
@@ -123,7 +123,7 @@ struct ParamedicEditProfileView: View {
                             isSecure: true,
                             isInvalid: invalidFields.contains(.password),
                             validationRules: invalidFields.contains(.password)
-                                ? draft.password.signupPasswordRules
+                                ? draft.password.passwordRules
                                 : []
                         )
                         .id(ParamedicProfileField.password)
@@ -245,7 +245,7 @@ struct ParamedicEditProfileView: View {
 
         draft.age = draft.age.withWesternDigits
 
-        if !draft.username.isValidSignupUsername { invalid.insert(.username) }
+        if !draft.username.isValidUsername { invalid.insert(.username) }
         if draft.age.isBlank {
             invalid.insert(.age)
         } else if !draft.age.isValidAge {
@@ -254,7 +254,7 @@ struct ParamedicEditProfileView: View {
         if draft.firstName.isBlank { invalid.insert(.firstName) }
         if draft.lastName.isBlank { invalid.insert(.lastName) }
         if !draft.password.isBlank {
-            if !draft.password.isValidSignupPassword {
+            if !draft.password.isValidPassword {
                 invalid.insert(.password)
             }
             if confirmPassword != draft.password {
