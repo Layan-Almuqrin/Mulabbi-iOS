@@ -10,26 +10,43 @@ final class ParamedicEmergencyListener {
     private var revision = 0
     private var identityByAlert: [String: UUID] = [:]
 
+    private var seenAlertIDs: Set<String>?
+
     var isListening: Bool { sessionID != nil }
 
     func start(
         paramedicUsername: String,
         onUpdate: @escaping ([EmergencyLocation]) -> Void,
-        onError: @escaping (Error) -> Void
+        onError: @escaping (Error) -> Void,
+        onAlertSnapshot: @escaping (Set<String>, Set<String>) -> Void
     ) {
         guard !isListening, !paramedicUsername.isEmpty else { return }
         let session = UUID()
         sessionID = session
         let database = Firestore.firestore()
         for collection in [ParamedicEmergencySchema.alerts, ParamedicEmergencySchema.locations] {
-            let registration = database.collection(collection).addSnapshotListener { [weak self] snapshot, error in
+            let isAlertCollection = collection == ParamedicEmergencySchema.alerts
+            let registration = database.collection(collection)
+                .addSnapshotListener(includeMetadataChanges: isAlertCollection) { [weak self] snapshot, error in
                 Task { @MainActor [weak self] in
                     guard let self, self.sessionID == session else { return }
                     if let error {
                         onError(error)
                         return
                     }
-                    guard snapshot != nil else { return }
+                    guard let snapshot else { return }
+                    if isAlertCollection, !snapshot.metadata.isFromCache {
+                        let alertIDs = Set(snapshot.documents.map(\.documentID))
+                        let newIDs = self.seenAlertIDs.map { alertIDs.subtracting($0) } ?? []
+                        self.seenAlertIDs = (self.seenAlertIDs ?? []).union(alertIDs)
+                        let availableIDs = Set(snapshot.documents.compactMap { document -> String? in
+                            let data = document.data()
+                            let status = data["status"] as? String ?? "pending"
+                            let owner = data["PAUsername"] as? String ?? ""
+                            return status == "pending" && owner.isEmpty ? document.documentID : nil
+                        })
+                        onAlertSnapshot(newIDs, availableIDs)
+                    }
                     self.refresh(
                         paramedicUsername: paramedicUsername,
                         session: session,
@@ -44,6 +61,7 @@ final class ParamedicEmergencyListener {
 
     func stop() {
         sessionID = nil
+        seenAlertIDs = nil
         revision += 1
         registrations.forEach { $0.remove() }
         registrations.removeAll()
