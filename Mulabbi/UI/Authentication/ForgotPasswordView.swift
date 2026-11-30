@@ -39,7 +39,7 @@ struct ForgotPasswordView: View {
             isSending = false
 
             if let error {
-                // إذا صار خطأ، نخليه يظهر للمستخدمة.
+                // إذا صار خطأ، نخليه يظهر للمستخدم.
                 errorMessage = error.localizedDescription
             } else {
                 // إذا نجح الإرسال، يتغير نص الزر.
@@ -148,7 +148,7 @@ struct ForgotPasswordView: View {
                             .foregroundColor(.black)
 
                         Text(isArabic
-                            ? "أرسلنا رابط إعادة تعيين كلمة المرور إلى بريدك. افتحيه لإكمال العملية."
+                            ? "أرسلنا رابط إعادة تعيين كلمة المرور إلى بريدك افتح لإكمال العملية"
                             : "We sent a password reset link to your email. Open it to complete the reset."
                         )
                         .font(.system(size: 11))
