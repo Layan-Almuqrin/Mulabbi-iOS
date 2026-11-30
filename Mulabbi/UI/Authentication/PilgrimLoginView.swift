@@ -15,7 +15,7 @@ struct PilgrimLoginView: View {
     @State private var isLoading = false
 
     @AppStorage("appLanguage") private var appLanguage = "en"
-    /// يحتفظ باسم المستخدم الذي سجل دخوله ليستخدمه الهوم والمرافقون
+    /// يحتفظ باسم المستخدم الذي سجل دخوله 
     @AppStorage("currentUsername") private var currentUsername = ""
 
     init(

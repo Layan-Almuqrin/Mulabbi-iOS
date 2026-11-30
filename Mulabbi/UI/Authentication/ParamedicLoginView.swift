@@ -68,11 +68,13 @@ struct ParamedicLoginView: View {
                     .document(key)
                     .getDocument()
 
-                guard
-                    let email = doc.data()?["email"] as? String,
-                    (doc.data()?["role"] as? String) == "paramedic"
-                else {
+                guard let data = doc.data(),
+                      let email = data["email"] as? String else {
                     throw LoginFailure.accountNotFound
+                }
+
+                guard data["role"] as? String == "paramedic" else {
+                    throw LoginFailure.wrongAccountType
                 }
 
                 let result = try await Auth.auth().signIn(
@@ -100,6 +102,11 @@ struct ParamedicLoginView: View {
                             "Account not found",
                             "الحساب غير موجود"
                         )
+                    } else if error as? LoginFailure == .wrongAccountType {
+                        errorMessage = tr(
+                            "This account is registered as a pilgrim",
+                            "هذا الحساب مسجل كحاج"
+                        )
                     } else if error as? LoginFailure == .emailNotVerified {
                         errorMessage = tr(
                             "Please verify your email before logging in",
@@ -118,6 +125,7 @@ struct ParamedicLoginView: View {
 
     private enum LoginFailure: Error, Equatable {
         case accountNotFound
+        case wrongAccountType
         case emailNotVerified
     }
 
@@ -381,3 +389,4 @@ struct ParamedicLoginView: View {
 #Preview {
     ParamedicLoginView()
 }
+
