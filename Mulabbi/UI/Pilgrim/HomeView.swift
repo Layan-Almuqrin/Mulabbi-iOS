@@ -314,16 +314,19 @@ struct HomeView: View {
         locationManager.onInitialPermissionDenied = {
             pendingAction = nil
         }
+        // يظهر تنبيه اذا تعذر الحصول على موقع المستخدم
         locationManager.onLocationRequestFailed = {
             guard pendingAction != nil else { return }
             DispatchQueue.main.async {
                 activeAlert = .locationUnavailable
             }
         }
+        // يتحقق من ان الموقع المستلم يقع داخل منطقة الخدمة المسموح بها
         locationManager.onLocationReceived = {
             coordinate in
             let isLocationAllowed = allowedAreaValidator.isLocationAllowed(coordinate)
-
+            
+            // يمنع انشاء البلاغ ويظهر تنبيها اذا كان الموقع خارج منطقة الخدمة
             guard isLocationAllowed else {
                 DispatchQueue.main.async {
                     activeAlert = .outsideServiceArea
