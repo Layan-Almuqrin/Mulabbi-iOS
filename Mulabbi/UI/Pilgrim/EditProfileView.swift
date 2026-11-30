@@ -62,7 +62,7 @@ struct EditProfileView: View {
                             fieldHeight: 46,
                             isInvalid: invalidFields.contains(.username),
                             validationRules: invalidFields.contains(.username)
-                                ? draft.username.signupUsernameRules
+                                ? draft.username.usernameRules
                                 : []
                         )
                         .id(ProfileField.username)
@@ -111,7 +111,7 @@ struct EditProfileView: View {
                         isSecure: true,
                         isInvalid: invalidFields.contains(.password),
                         validationRules: invalidFields.contains(.password)
-                            ? draft.password.signupPasswordRules
+                            ? draft.password.passwordRules
                             : []
                     )
                     .id(ProfileField.password)
@@ -314,7 +314,7 @@ struct EditProfileView: View {
         draft.age = draft.age.withWesternDigits
         draft.phoneNumber = draft.phoneNumber.withWesternDigits
 
-        if !draft.username.isValidSignupUsername { invalid.insert(.username) }
+        if !draft.username.isValidUsername { invalid.insert(.username) }
         if draft.age.isBlank {
             invalid.insert(.age)
         } else if !draft.age.isValidAge {
@@ -323,7 +323,7 @@ struct EditProfileView: View {
         if draft.firstName.isBlank { invalid.insert(.firstName) }
         if draft.lastName.isBlank { invalid.insert(.lastName) }
         if !draft.password.isBlank {
-            if !draft.password.isValidSignupPassword {
+            if !draft.password.isValidPassword {
                 invalid.insert(.password)
             }
             if confirmPassword != draft.password {
@@ -498,7 +498,7 @@ struct EmailVerificationView: View {
                     if didSendLink {
                         Text(tr(
                             "Open the email and tap the link, then return here.",
-                            "افتحي رسالة البريد واضغطي الرابط، ثم عودي هنا."
+                            "يرجى فتح رسالة البريد الإلكتروني واتباع رابط التحقق، ثم العودة إلى التطبيق."
                         ))
                         .font(.system(size: 12))
                         .foregroundColor(.gray)
@@ -535,7 +535,7 @@ struct EmailVerificationView: View {
                     } else {
                         Text(tr(
                             "Enter your current password before sending the link.",
-                            "أدخلي كلمة المرور الحالية قبل إرسال الرابط."
+                            "يرجى إدخال كلمة المرور الحالية قبل إرسال الرابط."
                         ))
                         .font(.system(size: 12))
                         .foregroundColor(.gray)
@@ -618,7 +618,7 @@ struct EmailVerificationView: View {
 
     private func sendVerificationLinkAsync() async {
         guard !currentPassword.isEmpty else {
-            message = tr("Enter your current password.", "أدخلي كلمة المرور الحالية.")
+            message = tr("Enter your current password.", "يرجى إدخال كلمة المرور الحالية.")
             return
         }
 
@@ -642,7 +642,7 @@ struct EmailVerificationView: View {
             didSendLink = true
             message = tr(
                 "Verification link sent. Open it, then return here.",
-                "تم إرسال رابط التحقق. افتحيه ثم عودي هنا."
+                "أُرسل رابط التحقق. يرجى فتحه ثم العودة إلى التطبيق."
             )
         } catch {
             message = emailErrorText(error)
@@ -663,7 +663,7 @@ struct EmailVerificationView: View {
                 } else {
                     message = tr(
                         "Email is not verified yet. Open the link first.",
-                        "لم يتم تأكيد البريد بعد. افتحي الرابط أولًا."
+                        "لم يتم تأكيد البريد الإلكتروني بعد. يرجى فتح رابط التحقق في الرسالة أولًا."
                     )
                 }
             } catch {
@@ -714,12 +714,12 @@ struct EmailVerificationView: View {
         case .networkError:
             return tr(
                 "Check your connection and try again.",
-                "تحققي من الاتصال بالإنترنت ثم حاولي مرة أخرى."
+                "يرجى التحقق من الاتصال بالإنترنت والمحاولة مرة أخرى."
             )
         case .tooManyRequests:
             return tr(
                 "Too many attempts. Please try again later.",
-                "حدثت محاولات كثيرة. حاولي مرة أخرى لاحقًا."
+                "حدثت محاولات كثيرة. يرجى المحاولة مرة أخرى لاحقًا."
             )
         case .wrongPassword, .invalidCredential:
             return tr(
@@ -727,13 +727,13 @@ struct EmailVerificationView: View {
                     ? "Open the verification link first and check your password."
                     : "The current password is incorrect.",
                 didSendLink
-                    ? "افتحي رابط التحقق أولًا وتأكدي من كلمة المرور."
+                    ? "يرجى فتح رابط التحقق أولًا والتأكد من كلمة المرور."
                     : "كلمة المرور الحالية غير صحيحة."
             )
         default:
             return tr(
                 "Could not verify the new email. Please try again.",
-                "تعذر التحقق من البريد الجديد. حاولي مرة أخرى."
+                "تعذر التحقق من البريد الجديد. يرجى المحاولة مرة أخرى."
             )
         }
     }

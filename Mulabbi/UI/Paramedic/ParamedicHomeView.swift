@@ -39,6 +39,9 @@ struct ParamedicHomeView: View {
     
     
     
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.layoutDirection) private var layoutDirection
+    @State private var showsNewEmergencyAlert = false
     @State private var isMapVisible = false
     @State private var selectedEmergency: EmergencySelection?
     @StateObject private var mapRoute = ParamedicMapRoute()
@@ -107,6 +110,21 @@ struct ParamedicHomeView: View {
         // ناخذ اقرب خمسة من القائمة واذا الموجود اقل نعرض المتاح
             .prefix(5)
             .map { $0.location }
+    }
+
+    private func emergencyAlertPresentation(for direction: LayoutDirection) -> Binding<Bool> {
+        Binding(
+            get: { layoutDirection == direction && showsNewEmergencyAlert },
+            set: { if layoutDirection == direction { showsNewEmergencyAlert = $0 } }
+        )
+    }
+
+    private var nextNewAlertID: String? {
+        guard scenePhase == .active, isMapVisible, !showsNewEmergencyAlert,
+              emergencyStore.emergencyError == nil else { return nil }
+        return visibleEmergencyLocations.compactMap(\.alertID).first {
+            emergencyStore.newAlertIDs.contains($0)
+        }
     }
 
     private struct ReportMapMarker {
@@ -294,6 +312,56 @@ struct ParamedicHomeView: View {
                 Spacer()
             }
             .ignoresSafeArea(edges: .top)
+        }
+        .alert("New Emergency Alert", isPresented: emergencyAlertPresentation(for: .leftToRight)) {
+            Button("OK", role: .cancel) { }
+        } message: {
+            Text("A new emergency case is available on the map.")
+        }
+        .fullScreenCover(isPresented: emergencyAlertPresentation(for: .rightToLeft)) {
+            ZStack {
+                Color.black.opacity(0.22).ignoresSafeArea()
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("New Emergency Alert")
+                        .font(.headline)
+                        .accessibilityAddTraits(.isHeader)
+
+                    Text("A new emergency case is available on the map.")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+
+                    Button {
+                        showsNewEmergencyAlert = false
+                    } label: {
+                        Text("OK")
+                            .fontWeight(.medium)
+                            .frame(maxWidth: .infinity, minHeight: 48)
+                            .background(Color.black.opacity(0.14), in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(Color.mulabbiMaroon)
+                    .padding(.top, 12)
+                }
+                .multilineTextAlignment(.leading)
+                .padding(20)
+                .frame(maxWidth: 320)
+                .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 34))
+                .padding(.horizontal, 24)
+                .environment(\.layoutDirection, .rightToLeft)
+                .accessibilityElement(children: .contain)
+                .accessibilityAddTraits(.isModal)
+                .accessibilityAction(.escape) { showsNewEmergencyAlert = false }
+            }
+            .presentationBackground(.clear)
+        }
+        .task(id: nextNewAlertID) {
+            guard let alertID = nextNewAlertID else { return }
+            // Allow the previous alert to finish dismissing before presenting another.
+            try? await Task.sleep(for: .milliseconds(400))
+            guard !Task.isCancelled, nextNewAlertID == alertID,
+                  emergencyStore.consumeNewAlert(alertID) else { return }
+            showsNewEmergencyAlert = true
         }
         .toolbar(
             .hidden,

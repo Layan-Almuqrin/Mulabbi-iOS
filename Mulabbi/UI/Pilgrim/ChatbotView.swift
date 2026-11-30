@@ -106,18 +106,33 @@ struct ChatbotView: View {
     }
 
     private var composerTextField: some View {
-        TextField("Ask anything...", text: $message)
-            .font(.system(size: 16))
-            .multilineTextAlignment(isArabic ? .trailing : .leading)
-            .textInputAutocapitalization(.sentences)
-            .focused($isMessageFocused)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .contentShape(Rectangle())
-            .onTapGesture {
-                isMessageFocused = true
+        let usesArabic = message.isEmpty ? isArabic : isArabicText(message)
+
+        return ZStack(alignment: isArabic ? .trailing : .leading) {
+            if message.isEmpty {
+                Text("Ask anything...")
+                    .font(.system(size: 16))
+                    .foregroundStyle(Color(.placeholderText))
+                    .frame(
+                        maxWidth: .infinity,
+                        alignment: isArabic ? .trailing : .leading
+                    )
+                    .allowsHitTesting(false)
             }
-            .submitLabel(.send)
-            .onSubmit(sendMessage)
+
+            TextField("", text: $message)
+                .font(.system(size: 16))
+                .multilineTextAlignment(usesArabic ? .trailing : .leading)
+                .textInputAutocapitalization(.sentences)
+                .focused($isMessageFocused)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    isMessageFocused = true
+                }
+                .submitLabel(.send)
+                .onSubmit(sendMessage)
+        }
     }
 
     private var sendButton: some View {
@@ -151,7 +166,11 @@ struct ChatbotView: View {
     }
 
     private func assistantBubbleContent(_ message: ChatMessage) -> some View {
-        Group {
+        let usesArabic = message.shouldLocalize
+            ? isArabic
+            : isArabicText(message.text)
+
+        return Group {
             if message.shouldLocalize {
                 Text(LocalizedStringKey(message.text))
             } else {
@@ -161,8 +180,11 @@ struct ChatbotView: View {
             .font(.system(size: 13.5))
             .foregroundStyle(.black)
             .lineSpacing(2.5)
-            .multilineTextAlignment(isArabic ? .trailing : .leading)
-            .frame(maxWidth: .infinity, alignment: isArabic ? .trailing : .leading)
+            .multilineTextAlignment(usesArabic ? .trailing : .leading)
+            .frame(
+                maxWidth: .infinity,
+                alignment: usesArabic ? .trailing : .leading
+            )
             .padding(.horizontal, 20)
             .padding(.vertical, 14)
             .background(
@@ -191,10 +213,12 @@ struct ChatbotView: View {
     }
 
     private func userBubbleContent(_ text: String) -> some View {
-        Text(text)
+        let usesArabic = isArabicText(text)
+
+        return Text(text)
             .font(.system(size: 14))
             .foregroundStyle(.white)
-            .multilineTextAlignment(isArabic ? .trailing : .leading)
+            .multilineTextAlignment(usesArabic ? .trailing : .leading)
             .padding(.horizontal, 22)
             .padding(.vertical, 14)
             .background(
@@ -279,6 +303,13 @@ struct ChatbotView: View {
 
     private var isArabic: Bool {
         appLanguage == "ar"
+    }
+
+    /// يتحقق مما إذا كان النص يحتوي على أحرف عربية
+    private func isArabicText(_ text: String) -> Bool {
+        text.unicodeScalars.contains {
+            (0x0600...0x06FF).contains($0.value)
+        }
     }
 
 }

@@ -122,7 +122,7 @@ final class HeartRateMonitor: ObservableObject {
                 return
             }
 
-            Task { @MainActor in
+            Task { @MainActor [weak self] in
                 guard let self else {
                     completion()
                     return
@@ -171,7 +171,7 @@ final class HeartRateMonitor: ObservableObject {
             /// يحول القراءة إلى عدد نبضات في الدقيقة
             let bpm = Int(sample.quantity.doubleValue(for: unit).rounded())
 
-            Task { @MainActor in
+            Task { @MainActor [weak self] in
                 if let self {
                     await self.process(bpm: bpm)
                 }
