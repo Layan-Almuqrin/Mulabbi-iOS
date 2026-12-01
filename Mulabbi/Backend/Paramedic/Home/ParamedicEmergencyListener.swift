@@ -37,8 +37,11 @@ final class ParamedicEmergencyListener {
                     guard let snapshot else { return }
                     if isAlertCollection, !snapshot.metadata.isFromCache {
                         let alertIDs = Set(snapshot.documents.map(\.documentID))
+                        // نحدد البلاغات الجديده من ارقامها
                         let newIDs = self.seenAlertIDs.map { alertIDs.subtracting($0) } ?? []
+                        // نحفظ ارقام البلاغات عشان ما ننبه على نفس البلاغ مره ثانيه
                         self.seenAlertIDs = (self.seenAlertIDs ?? []).union(alertIDs)
+                        // نتأكد ان البلاغ لسى معلق وما قبله مسعف 
                         let availableIDs = Set(snapshot.documents.compactMap { document -> String? in
                             let data = document.data()
                             let status = data["status"] as? String ?? "pending"

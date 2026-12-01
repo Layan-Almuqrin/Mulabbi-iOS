@@ -176,6 +176,7 @@ struct ParamedicSettingsView: View {
                 var savedProfile =
                     updatedProfile
                 
+                savedProfile.username = updatedProfile.username.trimmingCharacters(in: .whitespacesAndNewlines)
                 savedProfile.password = ""
                 
                 savedProfile.certificateFileName =
@@ -185,6 +186,7 @@ struct ParamedicSettingsView: View {
                 paramedicProfile =
                     savedProfile
                 
+                emergencyStore.updateParamedicUsername(savedProfile.username)
                 route = .overview
                 
             } else {
