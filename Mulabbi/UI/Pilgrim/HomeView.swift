@@ -680,19 +680,23 @@ private struct RequestForOthersDetailsView: View {
                     .font(.title2.weight(.bold))
                     .frame(maxWidth: .infinity, alignment: .center)
 
-                Text("Describe the Situation")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .multilineTextAlignment(.leading)
-                    .environment(
-                        \.layoutDirection,
-                        isArabic ? .rightToLeft : .leftToRight
-                    )
+                HStack(spacing: 0) {
+                    if isArabic { Spacer() }
 
-                ZStack(alignment: .topLeading) {
+                    Text("Describe the Situation")
+                        .font(.headline)
+                        .multilineTextAlignment(isArabic ? .trailing : .leading)
+
+                    if !isArabic { Spacer() }
+                }
+                // Keep this row's physical position stable despite the app language direction.
+                .environment(\.layoutDirection, .leftToRight)
+                .frame(maxWidth: .infinity)
+
+                ZStack(alignment: isArabic ? .topTrailing : .topLeading) {
                     TextEditor(text: $details)
                         .font(.body)
-                        .multilineTextAlignment(.leading)
+                        .multilineTextAlignment(isArabic ? .trailing : .leading)
                         .environment(\.layoutDirection, isArabic ? .rightToLeft : .leftToRight)
                         .focused($isEditingDetails)
                         .scrollContentBackground(.hidden)
@@ -703,12 +707,20 @@ private struct RequestForOthersDetailsView: View {
                     if details.isEmpty {
                         Text("Describe what happened in detail...")
                             .foregroundStyle(.secondary)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.top, 18)
-                            .padding(.horizontal, 16)
-                            .allowsHitTesting(false)
+                            .multilineTextAlignment(isArabic ? .trailing : .leading)
+                            .frame(
+                                maxWidth: .infinity,
+                                alignment: isArabic ? .trailing : .leading
+                            )
+                            // Keep the placeholder position independent of the app's global RTL setting.
+                            .environment(\.layoutDirection, .leftToRight)
+                        .padding(.top, 18)
+                        .padding(.horizontal, 16)
+                        .allowsHitTesting(false)
                     }
                 }
+                // `topLeading` / `topTrailing` should use physical left and right here.
+                .environment(\.layoutDirection, .leftToRight)
                 .frame(maxHeight: .infinity)
                 .overlay(
                     RoundedRectangle(cornerRadius: 12)
