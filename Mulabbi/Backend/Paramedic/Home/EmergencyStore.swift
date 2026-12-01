@@ -15,10 +15,18 @@ struct CompletedEmergency: Identifiable {
 final class EmergencyStore: ObservableObject {
     private lazy var repository = ParamedicEmergencyRepository.shared
     private lazy var emergencyListener = ParamedicEmergencyListener()
-    let currentParamedicUsername: String
+    private(set) var currentParamedicUsername: String
 
     nonisolated init(paramedicUsername: String = "") {
         currentParamedicUsername = paramedicUsername.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    func updateParamedicUsername(_ username: String) {
+        guard username != currentParamedicUsername else { return }
+        let wasListening = emergencyListener.isListening
+        stopListeningForEmergencies()
+        currentParamedicUsername = username
+        if wasListening { startListeningForEmergencies() }
     }
 
     @Published var emergencyLocations: [EmergencyLocation] = []

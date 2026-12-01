@@ -356,11 +356,14 @@ struct ParamedicHomeView: View {
             .presentationBackground(.clear)
         }
         .task(id: nextNewAlertID) {
+            // اذا ما فيه بلاغ جديد ما نطلع تنبيه
             guard let alertID = nextNewAlertID else { return }
-            // Allow the previous alert to finish dismissing before presenting another.
+            // نعطي التنبيه السابق وقت يقفل
             try? await Task.sleep(for: .milliseconds(400))
+            // نعرض التنبيه مره وحده اذا البلاغ لسى متاح
             guard !Task.isCancelled, nextNewAlertID == alertID,
                   emergencyStore.consumeNewAlert(alertID) else { return }
+            // نعرض التنبيه للمسعف
             showsNewEmergencyAlert = true
         }
         .toolbar(
