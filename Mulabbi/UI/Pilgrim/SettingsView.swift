@@ -240,6 +240,7 @@ struct SettingsNumericTextField: UIViewRepresentable {
     @Binding var text: String
     let keyboardType: UIKeyboardType
     var placeholder = ""
+    var fontSize: CGFloat = 17
 
     func makeCoordinator() -> Coordinator {
         Coordinator(text: $text)
@@ -248,7 +249,7 @@ struct SettingsNumericTextField: UIViewRepresentable {
     func makeUIView(context: Context) -> UITextField {
         let textField = UITextField()
         textField.keyboardType = keyboardType
-        textField.font = .systemFont(ofSize: 17)
+        textField.font = .systemFont(ofSize: fontSize)
         textField.textColor = .black
         textField.tintColor = UIColor(AppColors.brandRed)
         textField.textAlignment = .left

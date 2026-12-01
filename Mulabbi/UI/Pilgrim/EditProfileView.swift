@@ -12,6 +12,8 @@ struct EditProfileView: View {
     @State private var isAddingLanguage = false
     @State private var languageToAdd = ""
     @State private var validationMessage: String?
+    @State private var usernameErrorMessage: String?
+    @State private var isCheckingUsername = false
     @State private var emailErrorMessage: String?
     @State private var isCheckingEmail = false
     @State private var verifiedEmail: String
@@ -61,11 +63,16 @@ struct EditProfileView: View {
                             text: $draft.username,
                             fieldHeight: 46,
                             isInvalid: invalidFields.contains(.username),
+                            errorMessage: usernameErrorMessage,
                             validationRules: invalidFields.contains(.username)
                                 ? draft.username.usernameRules
                                 : []
                         )
                         .id(ProfileField.username)
+                        .onChange(of: draft.username) { _, _ in
+                            usernameErrorMessage = nil
+                            invalidFields.remove(.username)
+                        }
 
                         SettingsTextField(
                             title: "Age",
@@ -380,6 +387,41 @@ struct EditProfileView: View {
             }
             return
         }
+        checkUsernameAvailability()
+    }
+
+    private func checkUsernameAvailability() {
+        guard !isCheckingUsername else { return }
+        isCheckingUsername = true
+
+        Task {
+            defer { isCheckingUsername = false }
+            let usernameToCheck = draft.username
+
+            do {
+                let isAvailable = try await ProfileUsernameAvailability.isAvailable(
+                    usernameToCheck
+                )
+                guard draft.username == usernameToCheck else { return }
+
+                guard isAvailable else {
+                    invalidFields.insert(.username)
+                    usernameErrorMessage = "Username is already taken."
+                    validationMessage = "Incorrect information entered"
+                    return
+                }
+
+                usernameErrorMessage = nil
+                continueSaving()
+            } catch {
+                invalidFields.insert(.username)
+                usernameErrorMessage = "Could not check whether this username is available. Please try again."
+                validationMessage = "Incorrect information entered"
+            }
+        }
+    }
+
+    private func continueSaving() {
         if draft.email.normalizedEmail != verifiedEmail {
             checkEmailAvailability()
         } else {

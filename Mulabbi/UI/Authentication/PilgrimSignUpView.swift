@@ -34,6 +34,8 @@ struct PilgrimSignUpView: View {
     @State private var showErrors = false
     @State private var showAddLanguage = false
     @State private var newLanguage = ""
+    @State private var usernameAvailabilityError: String?
+    @State private var shouldScrollToFormTop = false
     @State private var signupMessage: String?
     @State private var showEmailVerification = false
 
@@ -205,6 +207,7 @@ struct PilgrimSignUpView: View {
 
     // هنا ننشئ الحساب ونحفظ بيانات الحاج بعد التأكد من الحقول.
     private func createAccount() {
+        usernameAvailabilityError = nil
         let cleanEmail = email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         let usernameValue = username.trimmingCharacters(in: .whitespacesAndNewlines)
         let usernameKey = usernameValue.lowercased()
@@ -219,7 +222,16 @@ struct PilgrimSignUpView: View {
                 let usernameRef = database.collection("usernames").document(usernameKey)
                 let existing = try await usernameRef.getDocument()
                 guard !existing.exists else {
-                    await MainActor.run { signupMessage = tr("Username is already taken", "اسم المستخدم مستخدم بالفعل") }
+                    await MainActor.run {
+                        guard username
+                            .trimmingCharacters(in: .whitespacesAndNewlines)
+                            .lowercased() == usernameKey else { return }
+                        usernameAvailabilityError = tr(
+                            "Username is already taken",
+                            "اسم المستخدم مستخدم بالفعل"
+                        )
+                        shouldScrollToFormTop = true
+                    }
                     return
                 }
                 let result = try await Auth.auth().createUser(withEmail: cleanEmail, password: password)
@@ -330,7 +342,7 @@ struct PilgrimSignUpView: View {
 
 
 
-                        if showErrors && !isFormValid {
+                        if showErrors && (!isFormValid || usernameAvailabilityError != nil) {
                             Text(tr(
                                 "*Please complete all required fields correctly to sign up",
                                 "*يرجى إكمال جميع الحقول المطلوبة بشكل صحيح لإتمام التسجيل"
@@ -350,6 +362,13 @@ struct PilgrimSignUpView: View {
                                     placeholder: "Enter your username",
                                     text: $username
                                 )
+                                if let usernameAvailabilityError {
+                                    Text(usernameAvailabilityError)
+                                        .font(.system(size: 11))
+                                        .foregroundColor(Color.mulabbiMaroon)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
                                 ruleRow(
                                     tr("4 to 20 characters", "من 4 إلى 20 خانة"),
                                     isMet: usernameHasValidLength
@@ -368,6 +387,9 @@ struct PilgrimSignUpView: View {
                                 )
                             }
                             .frame(maxWidth: .infinity)
+                            .onChange(of: username) { _, _ in
+                                usernameAvailabilityError = nil
+                            }
 
                             withError(ageError) {
                                 inputField(
@@ -658,6 +680,13 @@ struct PilgrimSignUpView: View {
                     .padding(.bottom, 30)
                 }
             }
+            .onChange(of: shouldScrollToFormTop) { _, shouldScroll in
+                guard shouldScroll else { return }
+                withAnimation {
+                    proxy.scrollTo("formTop", anchor: .top)
+                }
+                shouldScrollToFormTop = false
+            }
             }
         }
         .environment(
@@ -704,9 +733,20 @@ struct PilgrimSignUpView: View {
                     .cornerRadius(6)
                 }
 
-                TextField(tr("Enter your phone number", "أدخل رقم جوالك"), text: $phoneNumber)
-                    .font(.system(size: 16))
-                    .keyboardType(.phonePad)
+                ZStack(alignment: .leading) {
+                    if phoneNumber.isEmpty {
+                        Text(tr("Enter your phone number", "أدخل رقم جوالك"))
+                            .font(.system(size: 16))
+                            .foregroundColor(Color.gray.opacity(0.6))
+                            .allowsHitTesting(false)
+                    }
+
+                    SettingsNumericTextField(
+                        text: $phoneNumber,
+                        keyboardType: .phonePad,
+                        fontSize: 16
+                    )
+                }
                     .padding(.horizontal, 10)
                     .frame(maxWidth: .infinity)
                     .frame(height: 46)
@@ -748,10 +788,18 @@ struct PilgrimSignUpView: View {
                         .foregroundColor(Color.gray.opacity(0.6))
                         .allowsHitTesting(false)
                 }
-                TextField("", text: text)
-                    .font(.system(size: 16))
-                    .keyboardType(keyboardType)
-                    .multilineTextAlignment(textAlign)
+                if keyboardType == .numberPad {
+                    SettingsNumericTextField(
+                        text: text,
+                        keyboardType: .numberPad,
+                        fontSize: 16
+                    )
+                } else {
+                    TextField("", text: text)
+                        .font(.system(size: 16))
+                        .keyboardType(keyboardType)
+                        .multilineTextAlignment(textAlign)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 10)
