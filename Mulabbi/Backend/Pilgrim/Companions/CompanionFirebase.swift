@@ -374,39 +374,58 @@ final class CompanionFirebase {
     
     /// يجلب المرافقين المقبولين الذين تنبيهاتهم مفعله لارسال تنبيه الطوارئ لهم
     func fetchEnabledCompanions(
-        for pilgrimUsername: String,
+        for username: String,
         // يعيد قائمة المرافقين او الخطا عند فشل قراءة البيانات
         completion: @escaping (Result<[Companion], Error>) -> Void
     ) {
-        // البحث عن علاقات المرافقين الخاصه بالمستخدم
+        let normalizedUsername = username.lowercased()
+
+        // البحث في الاتجاهين، لأن علاقة المرافقين متبادلة بين الطرفين.
         database.collection("companion_connections")
-            .whereField("pilgrimUsername", isEqualTo: pilgrimUsername)
             .getDocuments { snapshot, error in
                 if let error {
                     completion(.failure(error))
                     return
                 }
-                // اختيار المرافقين المقبولين والمفعل عندهم التنبيه فقط
+
+                // اختيار الطرف الآخر من العلاقات المقبولة والمفعّلة تنبيهاته.
                 let companions = snapshot?.documents.compactMap { document -> Companion? in
                     guard
                         let status = document["status"] as? String,
                         status == "accepted",
                         let isAlertEnabled = document["isAlertEnabled"] as? Bool,
                         isAlertEnabled,
-                        let companionName = document["companionName"] as? String,
-                        let companionUsername = document["companionUsername"] as? String,
-                        let companionPhoneNumber = document["companionPhoneNumber"] as? String
+                        let pilgrimUsername = document["pilgrimUsername"] as? String,
+                        let companionUsername = document["companionUsername"] as? String
                     else {
                         return nil
                     }
-                    // تجهيز بيانات المرافق ليصل اليه تنبيه الطوارئ
-                    return Companion(
-                        name: companionName,
-                        username: companionUsername,
-                        phoneNumber: companionPhoneNumber,
-                        isAlertEnabled: true,
-                        connectionId: document.documentID
-                    )
+
+                    if pilgrimUsername.lowercased() == normalizedUsername,
+                       let companionName = document["companionName"] as? String,
+                       let companionPhoneNumber = document["companionPhoneNumber"] as? String {
+                        return Companion(
+                            name: companionName,
+                            username: companionUsername,
+                            phoneNumber: companionPhoneNumber,
+                            isAlertEnabled: true,
+                            connectionId: document.documentID
+                        )
+                    }
+
+                    if companionUsername.lowercased() == normalizedUsername,
+                       let pilgrimName = document["pilgrimName"] as? String,
+                       let pilgrimPhoneNumber = document["pilgrimPhoneNumber"] as? String {
+                        return Companion(
+                            name: pilgrimName,
+                            username: pilgrimUsername,
+                            phoneNumber: pilgrimPhoneNumber,
+                            isAlertEnabled: true,
+                            connectionId: document.documentID
+                        )
+                    }
+
+                    return nil
                 } ?? []
                 // ازالة اي مرافق مكرر ثم اعادة القائمه
                 completion(.success(self.removeDuplicateCompanions(companions)))
