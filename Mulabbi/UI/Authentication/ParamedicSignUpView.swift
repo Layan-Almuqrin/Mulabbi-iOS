@@ -33,6 +33,8 @@ struct ParamedicSignUpView: View {
     @State private var certificateLooksEligible = false
     @State private var certificateOCRText = ""
     @State private var isCheckingCertificate = false
+    @State private var usernameAvailabilityError: String?
+    @State private var shouldScrollToFormTop = false
     @State private var signupMessage: String?
     @State private var showEmailVerification = false
 
@@ -531,6 +533,8 @@ struct ParamedicSignUpView: View {
     // هنا ننشئ حساب المسعف ونحفظ بياناته مع الشهادة.
     private func createAccount() {
 
+        usernameAvailabilityError = nil
+
         let emailValue = email
             .trimmingCharacters(
                 in: .whitespacesAndNewlines
@@ -621,11 +625,15 @@ struct ParamedicSignUpView: View {
                 guard !existing.exists else {
 
                     await MainActor.run {
+                        guard username
+                            .trimmingCharacters(in: .whitespacesAndNewlines)
+                            .lowercased() == usernameKey else { return }
 
-                        signupMessage = tr(
+                        usernameAvailabilityError = tr(
                             "Username is already taken",
                             "اسم المستخدم مستخدم بالفعل"
                         )
+                        shouldScrollToFormTop = true
                     }
 
                     return
@@ -830,7 +838,7 @@ struct ParamedicSignUpView: View {
                             .foregroundColor(.gray)
 
                             if showErrors
-                                && !isFormValid {
+                                && (!isFormValid || usernameAvailabilityError != nil) {
 
                                 Text(
                                     tr(
@@ -871,6 +879,14 @@ struct ParamedicSignUpView: View {
                                         text: $username
                                     )
 
+                                    if let usernameAvailabilityError {
+                                        Text(usernameAvailabilityError)
+                                            .font(.system(size: 11))
+                                            .foregroundColor(Color.mulabbiMaroon)
+                                            .frame(maxWidth: .infinity, alignment: .leading)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    }
+
                                     ruleRow(
                                         tr(
                                             "4 to 20 characters",
@@ -910,6 +926,9 @@ struct ParamedicSignUpView: View {
                                 .frame(
                                     maxWidth: .infinity
                                 )
+                                .onChange(of: username) { _, _ in
+                                    usernameAvailabilityError = nil
+                                }
 
                                 withError(ageError) {
 
@@ -1340,6 +1359,13 @@ struct ParamedicSignUpView: View {
                         )
                     }
                 }
+                .onChange(of: shouldScrollToFormTop) { _, shouldScroll in
+                    guard shouldScroll else { return }
+                    withAnimation {
+                        proxy.scrollTo("formTop", anchor: .top)
+                    }
+                    shouldScrollToFormTop = false
+                }
             }
         }
         .navigationBarBackButtonHidden(
@@ -1465,17 +1491,25 @@ struct ParamedicSignUpView: View {
                         )
                 }
 
-                TextField(
-                    "",
-                    text: text
-                )
-                .font(
-                    .system(size: 16)
-                )
-                .keyboardType(keyboardType)
-                .multilineTextAlignment(
-                    .leading
-                )
+                if keyboardType == .numberPad {
+                    SettingsNumericTextField(
+                        text: text,
+                        keyboardType: .numberPad,
+                        fontSize: 16
+                    )
+                } else {
+                    TextField(
+                        "",
+                        text: text
+                    )
+                    .font(
+                        .system(size: 16)
+                    )
+                    .keyboardType(keyboardType)
+                    .multilineTextAlignment(
+                        .leading
+                    )
+                }
             }
             .frame(
                 maxWidth: .infinity,

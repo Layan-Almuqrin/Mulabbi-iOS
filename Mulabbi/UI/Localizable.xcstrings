@@ -794,6 +794,17 @@
         }
       }
     },
+    "Could not check whether this username is available. Please try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذر التحقق من توفر اسم المستخدم. يرجى المحاولة مرة أخرى."
+          }
+        }
+      }
+    },
     "Could not send link" : {
 
     },
