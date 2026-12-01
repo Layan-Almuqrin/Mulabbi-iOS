@@ -236,16 +236,6 @@ struct ParamedicLoginView: View {
                         // الرابط ورسالة الخطأ في عمود مستقل عشان نضبط مكان الرابط.
                         VStack(alignment: .leading, spacing: 4) {
 
-                            if let errorMessage {
-                                Text(errorMessage)
-                                    .font(.system(size: 11))
-                                    .foregroundColor(Color.mulabbiMaroon)
-                                    .frame(
-                                        maxWidth: .infinity,
-                                        alignment: .leading
-                                    )
-                            }
-
                             NavigationLink(
                                 destination: ForgotPasswordView()
                             ) {
@@ -256,9 +246,25 @@ struct ParamedicLoginView: View {
                             .frame(
                                 maxWidth: .infinity,
                                 alignment: appLanguage == "ar"
-                                    ? .leading
-                                    : .trailing
+                                    ? .trailing
+                                    : .leading
                             )
+
+                            if let errorMessage {
+                                Text(errorMessage)
+                                    .font(.system(size: 11))
+                                    .foregroundColor(Color.mulabbiMaroon)
+                                    .frame(
+                                        maxWidth: .infinity,
+                                        alignment: appLanguage == "ar"
+                                            ? .leading
+                                            : .trailing
+                                    )
+                                    .fixedSize(
+                                        horizontal: false,
+                                        vertical: true
+                                    )
+                            }
                         }
                         .environment(
                             \.layoutDirection,
@@ -389,4 +395,3 @@ struct ParamedicLoginView: View {
 #Preview {
     ParamedicLoginView()
 }
-
