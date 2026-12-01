@@ -226,9 +226,13 @@ struct SettingsTextField: View {
 
     private func validationRuleText(_ rule: SettingsValidationRule) -> some View {
         Text(LocalizedStringKey(rule.title))
-            .font(.system(size: 10))
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
+            .font(.system(size: 11))
+            .multilineTextAlignment(appLanguage == "ar" ? .trailing : .leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(
+                maxWidth: .infinity,
+                alignment: appLanguage == "ar" ? .trailing : .leading
+            )
     }
 }
 

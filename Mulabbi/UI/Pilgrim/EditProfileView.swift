@@ -62,7 +62,7 @@ struct EditProfileView: View {
                             fieldHeight: 46,
                             isInvalid: invalidFields.contains(.username),
                             validationRules: invalidFields.contains(.username)
-                                ? draft.username.signupUsernameRules
+                                ? draft.username.usernameRules
                                 : []
                         )
                         .id(ProfileField.username)
@@ -111,7 +111,7 @@ struct EditProfileView: View {
                         isSecure: true,
                         isInvalid: invalidFields.contains(.password),
                         validationRules: invalidFields.contains(.password)
-                            ? draft.password.signupPasswordRules
+                            ? draft.password.passwordRules
                             : []
                     )
                     .id(ProfileField.password)
@@ -314,7 +314,7 @@ struct EditProfileView: View {
         draft.age = draft.age.withWesternDigits
         draft.phoneNumber = draft.phoneNumber.withWesternDigits
 
-        if !draft.username.isValidSignupUsername { invalid.insert(.username) }
+        if !draft.username.isValidUsername { invalid.insert(.username) }
         if draft.age.isBlank {
             invalid.insert(.age)
         } else if !draft.age.isValidAge {
@@ -323,7 +323,7 @@ struct EditProfileView: View {
         if draft.firstName.isBlank { invalid.insert(.firstName) }
         if draft.lastName.isBlank { invalid.insert(.lastName) }
         if !draft.password.isBlank {
-            if !draft.password.isValidSignupPassword {
+            if !draft.password.isValidPassword {
                 invalid.insert(.password)
             }
             if confirmPassword != draft.password {
