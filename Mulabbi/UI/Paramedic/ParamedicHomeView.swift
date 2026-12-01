@@ -40,7 +40,6 @@ struct ParamedicHomeView: View {
     
     
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.layoutDirection) private var layoutDirection
     @State private var showsNewEmergencyAlert = false
     @State private var isMapVisible = false
     @State private var selectedEmergency: EmergencySelection?
@@ -110,13 +109,6 @@ struct ParamedicHomeView: View {
         // ناخذ اقرب خمسة من القائمة واذا الموجود اقل نعرض المتاح
             .prefix(5)
             .map { $0.location }
-    }
-
-    private func emergencyAlertPresentation(for direction: LayoutDirection) -> Binding<Bool> {
-        Binding(
-            get: { layoutDirection == direction && showsNewEmergencyAlert },
-            set: { if layoutDirection == direction { showsNewEmergencyAlert = $0 } }
-        )
     }
 
     private var nextNewAlertID: String? {
@@ -312,48 +304,54 @@ struct ParamedicHomeView: View {
                 Spacer()
             }
             .ignoresSafeArea(edges: .top)
-        }
-        .alert("New Emergency Alert", isPresented: emergencyAlertPresentation(for: .leftToRight)) {
-            Button("OK", role: .cancel) { }
-        } message: {
-            Text("A new emergency case is available on the map.")
-        }
-        .fullScreenCover(isPresented: emergencyAlertPresentation(for: .rightToLeft)) {
-            ZStack {
-                Color.black.opacity(0.22).ignoresSafeArea()
 
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("New Emergency Alert")
-                        .font(.headline)
-                        .accessibilityAddTraits(.isHeader)
+            if showsNewEmergencyAlert {
+                ZStack {
+                    Color.black.opacity(0.22)
+                        .ignoresSafeArea()
 
-                    Text("A new emergency case is available on the map.")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                    VStack(
+                        alignment: .leading,
+                        spacing: 8
+                    ) {
+                        Text("New Emergency Alert")
+                            .font(.headline)
+                            .frame(
+                                maxWidth: .infinity,
+                                alignment: .leading
+                            )
 
-                    Button {
-                        showsNewEmergencyAlert = false
-                    } label: {
-                        Text("OK")
-                            .fontWeight(.medium)
-                            .frame(maxWidth: .infinity, minHeight: 48)
-                            .background(Color.black.opacity(0.14), in: Capsule())
+                        Text("A new emergency case is available on the map.")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.leading)
+                            .frame(
+                                maxWidth: .infinity,
+                                alignment: .leading
+                            )
+
+                        Button {
+                            showsNewEmergencyAlert = false
+                        } label: {
+                            Text("OK")
+                                .fontWeight(.medium)
+                                .frame(maxWidth: .infinity, minHeight: 48)
+                                .background(Color.black.opacity(0.14), in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(Color.mulabbiMaroon)
+                        .padding(.top, 12)
                     }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(Color.mulabbiMaroon)
-                    .padding(.top, 12)
+                    .padding(20)
+                    .frame(maxWidth: 320)
+                    .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 34))
+                    .padding(.horizontal, 24)
+                    .accessibilityElement(children: .contain)
+                    .accessibilityAddTraits(.isModal)
+                    .accessibilityAction(.escape) { showsNewEmergencyAlert = false }
                 }
-                .multilineTextAlignment(.leading)
-                .padding(20)
-                .frame(maxWidth: 320)
-                .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 34))
-                .padding(.horizontal, 24)
-                .environment(\.layoutDirection, .rightToLeft)
-                .accessibilityElement(children: .contain)
-                .accessibilityAddTraits(.isModal)
-                .accessibilityAction(.escape) { showsNewEmergencyAlert = false }
+                .zIndex(1)
             }
-            .presentationBackground(.clear)
         }
         .task(id: nextNewAlertID) {
             // اذا ما فيه بلاغ جديد ما نطلع تنبيه
@@ -419,121 +417,6 @@ enum EmergencyType {
     case patient(EmergencyPatient)
     
     case companion(CompanionEmergencyReport)
-}
-
-
-
-
-struct LocationPin: View {
-    
-    var body: some View {
-        
-        ZStack(alignment: .top) {
-            
-            PinShape()
-                .fill(Color.mulabbiMaroon)
-            
-            
-            Circle()
-                .fill(Color.white)
-                .frame(
-                    width: 12,
-                    height: 12
-                )
-                .padding(.top, 8)
-        }
-    }
-}
-
-
-
-
-struct PinShape: Shape {
-    
-    func path(in rect: CGRect) -> Path {
-        
-        let width = rect.width
-        let height = rect.height
-        
-        var path = Path()
-        
-        
-        path.move(
-            to: CGPoint(
-                x: width * 0.50,
-                y: height
-            )
-        )
-        
-        
-        path.addCurve(
-            to: CGPoint(
-                x: width * 0.12,
-                y: height * 0.36
-            ),
-            control1: CGPoint(
-                x: width * 0.43,
-                y: height * 0.82
-            ),
-            control2: CGPoint(
-                x: width * 0.12,
-                y: height * 0.62
-            )
-        )
-        
-        
-        path.addCurve(
-            to: CGPoint(
-                x: width * 0.50,
-                y: 0
-            ),
-            control1: CGPoint(
-                x: width * 0.12,
-                y: height * 0.15
-            ),
-            control2: CGPoint(
-                x: width * 0.28,
-                y: 0
-            )
-        )
-        
-        
-        path.addCurve(
-            to: CGPoint(
-                x: width * 0.88,
-                y: height * 0.36
-            ),
-            control1: CGPoint(
-                x: width * 0.72,
-                y: 0
-            ),
-            control2: CGPoint(
-                x: width * 0.88,
-                y: height * 0.15
-            )
-        )
-        
-        
-        path.addCurve(
-            to: CGPoint(
-                x: width * 0.50,
-                y: height
-            ),
-            control1: CGPoint(
-                x: width * 0.88,
-                y: height * 0.62
-            ),
-            control2: CGPoint(
-                x: width * 0.57,
-                y: height * 0.82
-            )
-        )
-        
-        
-        path.closeSubpath()
-        
-        return path
-    }
 }
 
 
